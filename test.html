@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!--
+test.html
+This file is a simple local test page for parser development. It allows event
+text to be pasted in and shows the parsed results without needing to run the
+full extension flow.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Parser Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            font-family: monospace;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4285f4;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #357ae8;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .result-item {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: white;
+            border-left: 4px solid #4285f4;
+        }
+        .result-item.success {
+            border-left-color: #34a853;
+            background-color: #f1f8f5;
+        }
+        .result-item.error {
+            border-left-color: #ea4335;
+            background-color: #fef7f6;
+        }
+        .label {
+            font-weight: bold;
+            color: #333;
+        }
+        .value {
+            color: #666;
+            font-family: monospace;
+            margin-left: 10px;
+        }
+        h2 {
+            color: #202124;
+            margin-top: 0;
+        }
+        .debug-info {
+            background-color: #fff3cd;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Event Parser Test</h1>
+        
+        <h2>Test Input</h2>
+        <textarea id="testInput">Open House & Resource Fair
+Wednesday • 1:00 PM
+
+Prosper Portland
+
+Free</textarea>
+        
+        <button onclick="runTest()">Run Test</button>
+        
+        <div id="results" class="results" style="display:none;">
+            <h2>Results</h2>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <!-- Import shared parsing utilities -->
+    <script src="parser-utils.js"></script>
+    
+    <script>
+        function runTest() {
+            const input = document.getElementById('testInput').value;
+            const eventData = parseEventFromText(input, 'http://example.com');
+            
+            const resultContent = document.getElementById('resultContent');
+            resultContent.innerHTML = '';
+            
+            const fields = [
+                { label: 'Title', value: eventData.title, important: true },
+                { label: 'Start', value: eventData.start, important: true },
+                { label: 'End', value: eventData.end, important: true },
+                { label: 'Location', value: eventData.location },
+                { label: 'Recurrence', value: eventData.recurrence }
+            ];
+            
+            fields.forEach(field => {
+                const isSuccess = field.value && field.value.length > 0;
+                const className = field.important ? (isSuccess ? 'success' : 'error') : '';
+                const html = `
+                    <div class="result-item ${className}">
+                        <span class="label">${field.label}:</span>
+                        <span class="value">${field.value || '(empty)'}</span>
+                    </div>
+                `;
+                resultContent.innerHTML += html;
+            });
+            
+            document.getElementById('results').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+        
